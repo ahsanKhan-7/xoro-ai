@@ -1,14 +1,25 @@
+"""Manual end-to-end run on one video. Needs network, ffmpeg and API keys; not part of the test suite.
+
+    python examples/run_pipeline_once.py "<youtube url or local file>" [english|hinglish]
+"""
+import sys
+from pathlib import Path
+
+sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
+
 from dotenv import load_dotenv
+
 load_dotenv()   # MUST be before any core/ imports
 
-from utils.audio_processor import process_input
-from core.transcriber import transcribe_all
-from core.summarizer import summarize, generate_title
-from core.extractor import extract_action_items, extract_key_decisions, extract_questions
+from core.extractor import extract_action_items, extract_key_decisions, extract_questions  # noqa: E402
+from core.summarizer import generate_title, summarize  # noqa: E402
+from core.transcriber import transcribe_all  # noqa: E402
+from utils.audio_processor import process_input  # noqa: E402
 
-
-source = "https://www.youtube.com/watch?v=_Q-e_nczWqM&t=223s"
-language = "english"   # "english" → Whisper, "hinglish" → Sarvam
+if len(sys.argv) < 2:
+    raise SystemExit(__doc__)
+source = sys.argv[1]
+language = sys.argv[2] if len(sys.argv) > 2 else "english"  # english: Whisper, hinglish: Sarvam
 
 
 

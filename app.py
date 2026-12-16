@@ -2,7 +2,7 @@ import streamlit as st
 import time
 from dotenv import load_dotenv
 from utils.audio_processor import process_input
-from core.transcriber import transcribe_all
+from core.transcriber import segments_to_text, transcribe_segments
 from core.summarizer import summarize, generate_title
 from core.extractor import extract_action_items, extract_key_decisions, extract_questions
 from core.rag_engine import build_rag_chain, ask_question
@@ -766,7 +766,8 @@ if run_btn:
             update_step("audio", "done")
 
             update_step("transcript", "active")
-            transcript = transcribe_all(chunks, language)
+            segments = transcribe_segments(chunks, language)
+            transcript = segments_to_text(segments)
             update_step("transcript", "done")
 
             update_step("title", "active")
@@ -784,7 +785,7 @@ if run_btn:
             update_step("extract", "done")
 
             update_step("rag", "active")
-            rag_chain = build_rag_chain(transcript)
+            rag_chain = build_rag_chain(transcript, segments)
             update_step("rag", "done")
 
             st.session_state.result = {

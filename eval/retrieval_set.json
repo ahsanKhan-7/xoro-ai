@@ -1,0 +1,511 @@
+{
+ "version": 1,
+ "description": "Synthetic meeting transcript with timestamps and graded retrieval questions. Questions and gold segments were written before any retriever was run. 'keyword' questions share terms with the answer; 'paraphrase' questions mostly do not.",
+ "segments": [
+  {
+   "id": 0,
+   "start": 0.0,
+   "end": 11.7,
+   "text": "Okay everyone, let's get started. This is the weekly sync for Project Falcon, the new mobile checkout."
+  },
+  {
+   "id": 1,
+   "start": 11.7,
+   "end": 22.1,
+   "text": "First item is the launch date. Marketing wants us live before the holiday sale."
+  },
+  {
+   "id": 2,
+   "start": 22.1,
+   "end": 33.2,
+   "text": "After looking at the QA backlog, we agreed to move the launch from March 3rd to March 17th."
+  },
+  {
+   "id": 3,
+   "start": 33.2,
+   "end": 43.0,
+   "text": "Priya, can you tell the marketing team about the new date by Friday?"
+  },
+  {
+   "id": 4,
+   "start": 43.0,
+   "end": 52.4,
+   "text": "Sure, I'll send them a note and update the campaign calendar."
+  },
+  {
+   "id": 5,
+   "start": 52.4,
+   "end": 63.2,
+   "text": "Next, payments. We are still deciding between Stripe and Adyen for the card processor."
+  },
+  {
+   "id": 6,
+   "start": 63.2,
+   "end": 75.0,
+   "text": "Adyen has lower fees for European cards, but Stripe's SDK took our engineers half the time to integrate."
+  },
+  {
+   "id": 7,
+   "start": 75.0,
+   "end": 85.7,
+   "text": "We'll go with Stripe for launch and revisit Adyen in Q3 when volume in Europe grows."
+  },
+  {
+   "id": 8,
+   "start": 85.7,
+   "end": 96.2,
+   "text": "Daniel raised a concern that the iOS build crashes on devices running version 15."
+  },
+  {
+   "id": 9,
+   "start": 96.2,
+   "end": 105.6,
+   "text": "The crash happens when the camera opens to scan a credit card."
+  },
+  {
+   "id": 10,
+   "start": 105.6,
+   "end": 115.7,
+   "text": "Daniel will reproduce it on a physical iPhone 12 and file a ticket today."
+  },
+  {
+   "id": 11,
+   "start": 115.7,
+   "end": 126.9,
+   "text": "On Android, the app size went up to 92 megabytes, mostly because of the new animation library."
+  },
+  {
+   "id": 12,
+   "start": 126.9,
+   "end": 138.5,
+   "text": "We want to keep the download under 60 megabytes, so we'll drop Lottie and use plain vector drawables."
+  },
+  {
+   "id": 13,
+   "start": 138.5,
+   "end": 149.7,
+   "text": "Moving on to performance. The checkout screen takes 2.8 seconds to load on a mid-range phone."
+  },
+  {
+   "id": 14,
+   "start": 149.7,
+   "end": 161.4,
+   "text": "Our target is under one second. Most of the time goes into three API calls that run one after another."
+  },
+  {
+   "id": 15,
+   "start": 161.4,
+   "end": 171.3,
+   "text": "Mei suggested batching them into a single request through the gateway."
+  },
+  {
+   "id": 16,
+   "start": 171.3,
+   "end": 181.1,
+   "text": "Mei will prototype the batched endpoint and share numbers next week."
+  },
+  {
+   "id": 17,
+   "start": 181.1,
+   "end": 191.2,
+   "text": "Security review is scheduled with the external auditors on February 20th."
+  },
+  {
+   "id": 18,
+   "start": 191.2,
+   "end": 201.6,
+   "text": "They need read access to the staging environment and our threat model document."
+  },
+  {
+   "id": 19,
+   "start": 201.6,
+   "end": 212.8,
+   "text": "Omar owns getting the auditors their accounts, but nobody should share production credentials."
+  },
+  {
+   "id": 20,
+   "start": 212.8,
+   "end": 222.2,
+   "text": "Customer support asked how refunds will work in the new flow."
+  },
+  {
+   "id": 21,
+   "start": 222.2,
+   "end": 233.4,
+   "text": "Refunds will stay in the old admin panel for now; the mobile app will only show refund status."
+  },
+  {
+   "id": 22,
+   "start": 233.4,
+   "end": 243.9,
+   "text": "Support also wants a way to look up an order by the last four digits of the card."
+  },
+  {
+   "id": 23,
+   "start": 243.9,
+   "end": 254.3,
+   "text": "That's a privacy question, so legal has to approve it before we build anything."
+  },
+  {
+   "id": 24,
+   "start": 254.3,
+   "end": 264.6,
+   "text": "Let's talk hiring. We have budget for two more mobile engineers this quarter."
+  },
+  {
+   "id": 25,
+   "start": 264.6,
+   "end": 275.1,
+   "text": "One should be senior with Kotlin experience, the other can be mid-level on Swift."
+  },
+  {
+   "id": 26,
+   "start": 275.1,
+   "end": 284.5,
+   "text": "Interviews start next Monday; Priya will coordinate the panel."
+  },
+  {
+   "id": 27,
+   "start": 284.5,
+   "end": 294.2,
+   "text": "There's an open question on whether we support Apple Pay at launch."
+  },
+  {
+   "id": 28,
+   "start": 294.2,
+   "end": 304.9,
+   "text": "Nobody has checked if our merchant account is already eligible, so that's unresolved."
+  },
+  {
+   "id": 29,
+   "start": 304.9,
+   "end": 315.8,
+   "text": "Analytics: we're switching event tracking from Mixpanel to our own pipeline in BigQuery."
+  },
+  {
+   "id": 30,
+   "start": 315.8,
+   "end": 327.5,
+   "text": "The main reason is cost, Mixpanel would charge us about eighteen thousand dollars a year at our volume."
+  },
+  {
+   "id": 31,
+   "start": 327.5,
+   "end": 337.1,
+   "text": "Data team needs the event schema frozen two weeks before launch."
+  },
+  {
+   "id": 32,
+   "start": 337.1,
+   "end": 348.2,
+   "text": "Accessibility came up in the design review. Several buttons fail the colour contrast check."
+  },
+  {
+   "id": 33,
+   "start": 348.2,
+   "end": 358.5,
+   "text": "Design will fix the contrast and add screen reader labels to the payment form."
+  },
+  {
+   "id": 34,
+   "start": 358.5,
+   "end": 368.2,
+   "text": "We also need dynamic text size to work on the order summary screen."
+  },
+  {
+   "id": 35,
+   "start": 368.2,
+   "end": 377.6,
+   "text": "Localization: launch languages are English, Spanish and Urdu."
+  },
+  {
+   "id": 36,
+   "start": 377.6,
+   "end": 388.4,
+   "text": "Urdu needs right-to-left layout, which breaks the progress bar at the top of checkout."
+  },
+  {
+   "id": 37,
+   "start": 388.4,
+   "end": 398.1,
+   "text": "Farah will own the right-to-left fixes and test on both platforms."
+  },
+  {
+   "id": 38,
+   "start": 398.1,
+   "end": 408.4,
+   "text": "For the beta, we'll invite five hundred customers from the loyalty programme."
+  },
+  {
+   "id": 39,
+   "start": 408.4,
+   "end": 419.0,
+   "text": "Beta feedback goes into a shared form that the product team reviews every Tuesday."
+  },
+  {
+   "id": 40,
+   "start": 419.0,
+   "end": 429.2,
+   "text": "If the crash rate in beta is above one percent, the launch date moves again."
+  },
+  {
+   "id": 41,
+   "start": 429.2,
+   "end": 441.5,
+   "text": "Budget check: cloud costs went up forty percent last month because of staging environments left running overnight."
+  },
+  {
+   "id": 42,
+   "start": 441.5,
+   "end": 450.6,
+   "text": "Omar will add an automatic shutdown for staging at 8 pm."
+  },
+  {
+   "id": 43,
+   "start": 450.6,
+   "end": 461.4,
+   "text": "Last thing, the old web checkout will be switched off three months after mobile launch."
+  },
+  {
+   "id": 44,
+   "start": 461.4,
+   "end": 471.7,
+   "text": "We need to email existing web users at least thirty days before that happens."
+  },
+  {
+   "id": 45,
+   "start": 471.7,
+   "end": 480.5,
+   "text": "Any other business? Someone asked about dark mode."
+  },
+  {
+   "id": 46,
+   "start": 480.5,
+   "end": 491.2,
+   "text": "Dark mode is not in scope for launch; it goes on the roadmap for the summer release."
+  },
+  {
+   "id": 47,
+   "start": 491.2,
+   "end": 499.6,
+   "text": "Great, thanks everyone. Same time next week."
+  }
+ ],
+ "queries": [
+  {
+   "q": "When is the new launch date?",
+   "gold": [
+    2
+   ],
+   "type": "keyword"
+  },
+  {
+   "q": "Which card processor did we pick, Stripe or Adyen?",
+   "gold": [
+    7
+   ],
+   "type": "keyword"
+  },
+  {
+   "q": "What iOS version crashes?",
+   "gold": [
+    8
+   ],
+   "type": "keyword"
+  },
+  {
+   "q": "How big is the Android app in megabytes?",
+   "gold": [
+    11
+   ],
+   "type": "keyword"
+  },
+  {
+   "q": "When is the security review with the auditors?",
+   "gold": [
+    17
+   ],
+   "type": "keyword"
+  },
+  {
+   "q": "How long does the checkout screen take to load?",
+   "gold": [
+    13
+   ],
+   "type": "keyword"
+  },
+  {
+   "q": "Who coordinates the interview panel?",
+   "gold": [
+    26
+   ],
+   "type": "keyword"
+  },
+  {
+   "q": "What are the launch languages?",
+   "gold": [
+    35
+   ],
+   "type": "keyword"
+  },
+  {
+   "q": "How many customers are invited to the beta?",
+   "gold": [
+    38
+   ],
+   "type": "keyword"
+  },
+  {
+   "q": "When will staging shut down automatically?",
+   "gold": [
+    42
+   ],
+   "type": "keyword"
+  },
+  {
+   "q": "Why are we moving away from Mixpanel?",
+   "gold": [
+    30
+   ],
+   "type": "keyword"
+  },
+  {
+   "q": "Is dark mode in scope?",
+   "gold": [
+    46
+   ],
+   "type": "keyword"
+  },
+  {
+   "q": "When does the old web checkout get switched off?",
+   "gold": [
+    43
+   ],
+   "type": "keyword"
+  },
+  {
+   "q": "What library made the Android download bigger?",
+   "gold": [
+    11,
+    12
+   ],
+   "type": "keyword"
+  },
+  {
+   "q": "Who files the ticket for the iPhone crash?",
+   "gold": [
+    10
+   ],
+   "type": "keyword"
+  },
+  {
+   "q": "Are we going live later than planned?",
+   "gold": [
+    2
+   ],
+   "type": "paraphrase"
+  },
+  {
+   "q": "Who is responsible for telling the advertising people?",
+   "gold": [
+    3
+   ],
+   "type": "paraphrase"
+  },
+  {
+   "q": "What breaks when someone tries to photograph their bank card?",
+   "gold": [
+    9
+   ],
+   "type": "paraphrase"
+  },
+  {
+   "q": "How do we make the payment page faster?",
+   "gold": [
+    14,
+    15
+   ],
+   "type": "paraphrase"
+  },
+  {
+   "q": "Who gets the external reviewers set up with logins?",
+   "gold": [
+    19
+   ],
+   "type": "paraphrase"
+  },
+  {
+   "q": "How will people get their money back?",
+   "gold": [
+    21
+   ],
+   "type": "paraphrase"
+  },
+  {
+   "q": "Can staff search purchases using part of the card number?",
+   "gold": [
+    22,
+    23
+   ],
+   "type": "paraphrase"
+  },
+  {
+   "q": "What kind of developers are we recruiting?",
+   "gold": [
+    25
+   ],
+   "type": "paraphrase"
+  },
+  {
+   "q": "Has anyone confirmed we can accept the iPhone wallet?",
+   "gold": [
+    27,
+    28
+   ],
+   "type": "paraphrase"
+  },
+  {
+   "q": "Which screens are hard to use for people with poor eyesight?",
+   "gold": [
+    32,
+    33
+   ],
+   "type": "paraphrase"
+  },
+  {
+   "q": "Who handles the layout problems for the Pakistani language?",
+   "gold": [
+    37
+   ],
+   "type": "paraphrase"
+  },
+  {
+   "q": "What would push the release back again?",
+   "gold": [
+    40
+   ],
+   "type": "paraphrase"
+  },
+  {
+   "q": "Why did the infrastructure bill jump?",
+   "gold": [
+    41
+   ],
+   "type": "paraphrase"
+  },
+  {
+   "q": "How much warning do current website shoppers get?",
+   "gold": [
+    44
+   ],
+   "type": "paraphrase"
+  },
+  {
+   "q": "What happens to the night theme request?",
+   "gold": [
+    46
+   ],
+   "type": "paraphrase"
+  }
+ ]
+}

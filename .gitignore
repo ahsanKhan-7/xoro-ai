@@ -1,18 +1,32 @@
 # Environments
 venv/
 env/
+.venv/
 .env
 
-# Python Cache
+# Python cache
 __pycache__/
 *.pyc
+.pytest_cache/
+.ruff_cache/
+.coverage
+coverage.xml
 
-# Media Files 
+# Media files and downloads
 *.mp4
 *.mp3
 *.wav
 *.m4a
+*.webm
+downloads/
+downloades/
 
-# OS Files
+# Local vector store (rebuilt per video, never committed)
+vector_db/
+
+# Eval output
+eval/results*.json
+
+# OS files
 .DS_Store
 Thumbs.db

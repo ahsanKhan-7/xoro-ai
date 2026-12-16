@@ -61,6 +61,22 @@ Every stage updates a `pipeline_steps` state object that drives the live status 
 
 ---
 
+## 🗺️ Code map
+
+Which file does what:
+
+```mermaid
+flowchart LR
+    U(["YouTube link or<br/>audio / video file"]) --> APP["app.py<br/>Streamlit UI"]
+    APP --> A["utils/audio_processor.py<br/>get and prepare audio"]
+    A --> T["core/transcriber.py<br/>speech to text"]
+    T --> S["core/summarizer.py<br/>title + summary"]
+    T --> E["core/extractor.py<br/>actions, decisions, questions"]
+    T --> V["core/vector_store.py<br/>Chroma index"]
+    V --> R["core/rag_engine.py<br/>grounded answers"]
+    R --> C(["Chat with the video"])
+```
+
 ## 🛠️ Tech Stack
 
 | Layer | Technology |

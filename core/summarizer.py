@@ -1,13 +1,14 @@
-from langchain_mistralai import ChatMistralAI
-from langchain_core.prompts import ChatPromptTemplate
-from langchain_core.output_parsers import StrOutputParser
-from langchain_text_splitters import RecursiveCharacterTextSplitter
-from langchain_core.runnables import RunnablePassthrough, RunnableLambda
 
-import os 
+from langchain_core.output_parsers import StrOutputParser
+from langchain_core.prompts import ChatPromptTemplate
+from langchain_core.runnables import RunnableLambda, RunnablePassthrough
+from langchain_text_splitters import RecursiveCharacterTextSplitter
+
+from core.llm import get_llm as make_llm
+
 
 def get_llm():
-    return ChatMistralAI(model = "mistral-small-latest", mistral_api_key = os.getenv("MISTRAL_API_KEY"),temperature=0.3)
+    return make_llm(temperature=0.3)
 
 
 def split_transcript(transcript: str) -> list:
@@ -56,10 +57,10 @@ def summarize(transcript : str) -> str:
 def generate_title(transcipt : str) -> str:
     llm = get_llm()
 
-    
+
 
     title_chain = (
-        RunnablePassthrough() | RunnableLambda(lambda x:{"text":x}) | 
+        RunnablePassthrough() | RunnableLambda(lambda x:{"text":x}) |
         ChatPromptTemplate.from_messages([
              (
                 "system",

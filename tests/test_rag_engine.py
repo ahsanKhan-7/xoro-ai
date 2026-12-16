@@ -62,7 +62,7 @@ def test_chain_puts_timestamps_and_guard_in_prompt():
 
 def test_chain_without_segments_falls_back_to_plain_chunks():
     rec = Recorder()
-    chain = rag_engine.build_rag_chain("Just plain words about autoscaling.", llm=RunnableLambda(rec), dense=False)
+    chain = rag_engine.build_rag_chain("Just plain words about autoscaling.", llm=RunnableLambda(rec), mode="bm25")
     chain.invoke("autoscaling?")
     assert "plain words about autoscaling" in rec.prompts[0]
 
@@ -77,3 +77,14 @@ def test_question_is_cleaned_and_capped():
 def test_split_plain_transcript_indexes_chunks():
     docs = split_plain_transcript("word " * 400)
     assert [d.metadata["chunk_index"] for d in docs] == list(range(len(docs)))
+
+
+@pytest.mark.parametrize("mode", ["dense", "hybrid", "bm25"])
+def test_every_mode_returns_chunks(mode):
+    retrieve = rag_engine.build_retriever(text(VIDEO_B), VIDEO_B, embeddings=EMB, mode=mode)
+    assert retrieve("autoscaler CPU metrics")
+
+
+def test_unknown_mode_is_rejected():
+    with pytest.raises(ValueError):
+        rag_engine.build_retriever("x", mode="magic")

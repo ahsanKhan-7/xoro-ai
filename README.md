@@ -1,200 +1,124 @@
-<div align="center">
+# XORO AI
 
-# ⚡ XORO AI
+Turn a YouTube link or a recording into a transcript, a summary, action items, decisions, open
+questions, and a chat that answers from the video with timestamps.
 
-### Turning conversations into intelligence.
+[![ci](https://github.com/ahsanKhan-7/xoro-ai/actions/workflows/ci.yml/badge.svg)](https://github.com/ahsanKhan-7/xoro-ai/actions/workflows/ci.yml)
+![Python](https://img.shields.io/badge/python-3.10%E2%80%933.13-3776AB)
+![License](https://img.shields.io/badge/license-MIT-informational)
 
-Transcribe. Summarise. Extract decisions. Chat with the result.
-A production-style meeting/video intelligence assistant with a premium glassmorphic UI.
+## What it does
 
-![Python](https://img.shields.io/badge/Python-3.10%2B-3776AB?style=flat-square&logo=python&logoColor=white)
-![Streamlit](https://img.shields.io/badge/Streamlit-FF4B4B?style=flat-square&logo=streamlit&logoColor=white)
-![RAG](https://img.shields.io/badge/Architecture-RAG-7c3aed?style=flat-square)
-![License](https://img.shields.io/badge/License-MIT-06b6d4?style=flat-square)
-![Status](https://img.shields.io/badge/Status-Active%20Development-34d399?style=flat-square)
-
-</div>
-
----
-
-## 📌 Overview
-
-**XORO AI** takes a YouTube link or a local audio/video file and turns it into something you can actually *use*: a clean transcript, an auto-generated title, a summary, extracted action items / decisions / open questions, and a chat interface that answers questions grounded in the transcript using **Retrieval-Augmented Generation (RAG)**.
-
-It's built as a real pipeline, not a single API call — every stage (audio → transcript → title → summary → extraction → vector index) is tracked, surfaced live in the UI, and recoverable on failure.
-
-> 💬 Built as a portfolio project to demonstrate an end-to-end applied AI pipeline: audio ingestion, transcription, LLM-based summarisation/extraction, and a working RAG chat layer — wrapped in a UI that doesn't look like a developer demo.
-
----
-
-## 🚀 Features
-
-| Category | What it does |
+| Stage | How |
 |---|---|
-| 🎙️ **Ingestion** | Accepts a YouTube URL *or* a local file path; handles chunking/preprocessing automatically |
-| 📝 **Transcription** | Converts speech to a clean, structured transcript |
-| 🏷️ **Auto-Titling** | Generates a descriptive session title from the transcript |
-| 📋 **Summarisation** | Produces a concise, readable summary of the full conversation |
-| 🔍 **Structured Extraction** | Pulls out **action items**, **key decisions**, and **open questions** separately |
-| 🧠 **RAG Chat** | Ask free-form questions about the content and get answers grounded in the transcript (not hallucinated) |
-| 🖥️ **Live Pipeline Status** | Sidebar shows each stage (audio → transcript → title → summary → extraction → RAG) as it completes |
-| ✨ **Premium UI** | Glassmorphism cards with real depth (specular highlights, layered shadows), animated aurora background, terminal-style animated hero, glowing chat bubbles |
+| Input | YouTube URL (yt-dlp) or a local audio or video file (pydub and FFmpeg), 16 kHz mono, 10 minute chunks |
+| Speech to text | English: local Whisper. Hinglish: Sarvam speech-to-text-translate, which returns English. Both keep timestamps |
+| Title, summary | Map-reduce summary with Mistral (`mistral-small-latest`) |
+| Extraction | Action items with owner and deadline, key decisions, open questions |
+| Chat | Retrieval over the transcript, answers cite the time range they came from, for example `[02:10]` |
 
----
-
-## 🧠 How it works (pipeline)
+## Architecture
 
 ```mermaid
 flowchart LR
-    A[YouTube URL / File Path] --> B[Audio Processing]
-    B --> C[Transcription]
-    C --> D[Title Generation]
-    C --> E[Summarisation]
-    C --> F[Extraction\nAction Items · Decisions · Questions]
-    C --> G[RAG Index Build]
-    G --> H[Chat — ask_question]
-    D & E & F --> I[Results Dashboard]
-    H --> I
-```
-
-Every stage updates a `pipeline_steps` state object that drives the live status dots in the sidebar (pending → active → done), so a long-running job never feels like a black box.
-
----
-
-## 🗺️ Code map
-
-Which file does what:
-
-```mermaid
-flowchart LR
-    U(["YouTube link or<br/>audio / video file"]) --> APP["app.py<br/>Streamlit UI"]
-    APP --> A["utils/audio_processor.py<br/>get and prepare audio"]
-    A --> T["core/transcriber.py<br/>speech to text"]
-    T --> S["core/summarizer.py<br/>title + summary"]
+    U(["YouTube link or file"]) --> A["utils/audio_processor.py<br/>length check, wav, 10 min chunks"]
+    A --> T["core/transcriber.py<br/>Whisper or Sarvam, timestamped segments"]
+    T --> S["core/summarizer.py<br/>title, map-reduce summary"]
     T --> E["core/extractor.py<br/>actions, decisions, questions"]
-    T --> V["core/vector_store.py<br/>Chroma index"]
-    V --> R["core/rag_engine.py<br/>grounded answers"]
-    R --> C(["Chat with the video"])
+    T --> C["core/retrieval.py<br/>segment chunks with start and end time"]
+    C --> V["core/vector_store.py<br/>one Chroma collection per video"]
+    V --> R["core/rag_engine.py<br/>dense retrieval, cited answers"]
+    R --> Q(["Chat with the video"])
 ```
 
-## 🛠️ Tech Stack
+Each video gets its own vector collection, named from a hash of its transcript. Earlier
+versions shared one collection, so a question about a new video could retrieve text from an old
+one; `tests/test_rag_engine.py::test_videos_do_not_leak_into_each_other` guards against that.
 
-| Layer | Technology |
-|---|---|
-| **UI / Frontend** | Streamlit (custom CSS — glassmorphism, animated gradients, terminal-style hero) |
-| **Transcription** | OpenAI Whisper (openai-whisper) |
-| **Summarisation & Extraction** | Mistral API (mistral-small-latest) |
-| **RAG / Retrieval** | ChromaDB via LangChain (langchain-chroma) |
-| **Orchestration** | LangChain Expression Language (LCEL) pipelines |
-| **Media Handling** | yt-dlp / ffmpeg / pydub for ingestion & audio extraction *(confirm)* |
-| **Config** | `python-dotenv` for environment-based secrets |
+## Retrieval quality
 
-> 
----
+30 questions over a timestamped synthetic meeting, half worded like the answer and half
+paraphrased. Full table, method and limits in [eval/RESULTS.md](eval/RESULTS.md).
 
-## 📂 Project Structure
+| retriever | Recall@1 | Recall@5 | MRR | NDCG@5 | P50 latency |
+|---|---|---|---|---|---|
+| BM25 | 0.500 | 0.667 | 0.562 | 0.576 | 0.01 ms |
+| **Dense (default)** | **0.833** | **0.950** | **0.894** | **0.862** | 9.9 ms |
+| Hybrid, equal-weight RRF | 0.667 | 0.950 | 0.768 | 0.798 | 10.5 ms |
 
-```
-xoro-ai/
-├── app.py                     # Streamlit entrypoint — UI, pipeline orchestration, RAG chat
-├── core/
-│   ├── transcriber.py          # transcribe_all()
-│   ├── summarizer.py           # summarize(), generate_title()
-│   ├── extractor.py            # extract_action_items(), extract_key_decisions()
-│   └── rag_engine.py           # build_rag_chain(), ask_question()
-├── utils/
-│   └── audio_processor.py      # process_input()
-├── .env                        # API keys / secrets (not committed)
-├── requirements.txt
-└── README.md
-```
+Dense and hybrid were measured on a GitHub Actions runner; BM25 locally and on CI. Hybrid lost
+to dense because BM25 misses most paraphrased questions, so dense is the default and the others
+are available with `XORO_RETRIEVAL=hybrid` or `bm25`. Answer faithfulness and end-to-end
+latency with Whisper and Mistral are not measured yet.
 
----
+## Run it
 
-## 💻 Getting Started
+Needs Python 3.10 to 3.13 and FFmpeg on your PATH.
 
-### Prerequisites
-- Python 3.10+
-- `ffmpeg` installed and available on your system `PATH`
-- API key(s) for whichever LLM / transcription provider your `core/` modules call
-
-### 1. Clone the repository
 ```bash
-git clone https://github.com/your-username/xoro-ai.git
+git clone https://github.com/ahsanKhan-7/xoro-ai.git
 cd xoro-ai
-```
-
-### 2. Create a virtual environment
-```bash
-python -m venv venv
-source venv/bin/activate        # macOS/Linux
-venv\Scripts\activate           # Windows
-```
-
-### 3. Install dependencies
-```bash
-uv pip install -r requirements.txt
-```
-
-### 4. Configure environment variables
-Create a `.env` file in the project root:
-```env
-# Add the keys your core/ modules actually require, e.g.
-OPENAI_API_KEY=your_key_here
-GEMINI_API_KEY=your_key_here
-```
-
-### 5. Run the app
-```bash
+python -m venv .venv && source .venv/bin/activate
+pip install -r requirements.txt
+cp .env.example .env        # add MISTRAL_API_KEY, and SARVAM_API_KEY for Hinglish
 streamlit run app.py
 ```
-Then open the local URL Streamlit prints in your terminal (usually `http://localhost:8501`).
 
----
+Command line version: `python main.py`. One-off run without the UI:
+`python examples/run_pipeline_once.py "<url or file>" english`.
 
-## ▶️ Usage
+Settings (all optional) are listed in [.env.example](.env.example): model names, LLM timeout and
+retries, retrieval mode, top k, the maximum video length (3 hours by default) and the download
+folder.
 
-1. Open the **XORO Control Center** in the sidebar.
-2. Paste a YouTube URL or a local file path.
-3. Pick a language.
-4. Hit **⚡ Analyse** — watch the pipeline status update live in the sidebar.
-5. Once complete, review the **Summary**, **Action Items**, **Key Decisions**, and **Open Questions** cards.
-6. Open **💬 Chat with your Meeting** and ask anything — answers are grounded in the transcript via RAG.
+## Tests and checks
 
----
+```bash
+pip install -r requirements-dev.txt
+ruff check .
+pytest --cov                              # 41 tests, no network or API keys, 96% of core and utils
+python eval/run_retrieval_eval.py         # needs the embedding model; --retrievers bm25 works offline
+python bench/run_bench.py                 # lexical chunking and search timing on 1 h and 3 h transcripts
+```
 
-## 🧩 Known Limitations
+The tests use fake embeddings and fake chat models, so they check the wiring (isolation,
+timestamps, prompt contents, transcriber routing, download checks) rather than model quality.
+CI runs lint and tests on Python 3.11 to 3.13, the retrieval eval, `pip-audit` and a secret scan.
 
-Being upfront about these is part of the point of this project:
+## Project layout
 
-- Currently wired for a single language path in the UI selector — the pipeline is built to extend to more.
-- Long videos increase processing time linearly with transcription/extraction calls; no caching layer yet.
-- No persistent storage — results live in `st.session_state` for the current session only.
+```
+app.py                    Streamlit UI and pipeline steps
+main.py                   command line pipeline and chat
+core/llm.py               chat model factory with timeout and retries
+core/transcriber.py       Whisper and Sarvam, timestamped segments
+core/summarizer.py        title and map-reduce summary
+core/extractor.py         action items, decisions, open questions
+core/retrieval.py         segment chunking, BM25, RRF, time-labelled context
+core/vector_store.py      per-video Chroma collections
+core/rag_engine.py        retriever selection and the answer chain
+utils/audio_processor.py  download, convert, length check, chunking
+eval/                     retrieval set, eval runner, results
+bench/                    lexical retrieval benchmark
+tests/                    unit tests
+```
 
----
+## Limits
 
-## 🗺️ Roadmap
+- The whole transcript is sent to the extraction prompts, so very long videos can exceed the
+  model's context window. The summary uses map-reduce and does not have this problem.
+- Results live in the Streamlit session and are gone after a restart.
+- Sarvam pieces are 25 seconds, so Hinglish citations are only accurate to about 25 seconds.
+- Transcripts are sent to Mistral, and to Sarvam for Hinglish. Don't use it for recordings
+  you can't share with those services. See [SECURITY.md](SECURITY.md).
 
-- [ ] Persist sessions (SQLite / lightweight DB) instead of session-only state
-- [ ] Multi-language transcription support
-- [ ] Export summary/transcript as PDF or Markdown
-- [ ] Streaming token-by-token chat responses
-- [ ] Docker image for one-command deployment
+## More
 
----
+- [eval/RESULTS.md](eval/RESULTS.md): retrieval numbers and method
+- [SECURITY.md](SECURITY.md): threat model, data flow, known advisories
+- [INTERVIEW_GUIDE.md](INTERVIEW_GUIDE.md): design questions and answers
+- [CHANGELOG.md](CHANGELOG.md)
 
-## 🤝 Contributing
+## License
 
-Issues and PRs are welcome. If you're proposing a UI change, please keep the existing glass/aurora visual language consistent.
-
-## 📄 License
-
-Licensed under the [MIT License](LICENSE).
-
----
-
-<div align="center">
-
-**XORO AI** — built by [Ahsan](https://github.com/your-username) as part of an applied AI/ML engineering portfolio.
-
-</div>
+[MIT](LICENSE)

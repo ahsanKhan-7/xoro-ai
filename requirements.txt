@@ -1,0 +1,24 @@
+# XORO AI runtime dependencies. Python 3.10 to 3.13. FFmpeg must be installed on the system.
+# Only packages the code imports are listed; versions are lower bounds tested together in CI.
+
+# Audio and video input
+yt-dlp>=2025.1.1
+pydub>=0.25.1
+audioop-lts>=0.2.1; python_version >= "3.13"   # pydub needs audioop, removed from the stdlib in 3.13
+
+# Speech to text (local Whisper; Sarvam is called over HTTPS with requests)
+openai-whisper>=20240930
+requests>=2.32.0
+
+# LLM and RAG
+langchain-core>=0.3.0
+langchain-mistralai>=0.2.0
+langchain-text-splitters>=0.3.0
+langchain-chroma>=0.2.0
+langchain-huggingface>=0.1.0
+chromadb>=0.5.0
+sentence-transformers>=3.0.0
+
+# UI and config
+streamlit>=1.35.0
+python-dotenv>=1.0.0

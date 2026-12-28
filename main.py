@@ -1,10 +1,10 @@
 from dotenv import load_dotenv
-from utils.audio_processor import process_input
-from core.transcriber import transcribe_all
-from core.summarizer import summarize, generate_title
-from core.extractor import extract_action_items, extract_key_decisions, extract_questions
-from core.rag_engine import build_rag_chain, ask_question
 
+from core.extractor import extract_action_items, extract_key_decisions, extract_questions
+from core.rag_engine import ask_question, build_rag_chain
+from core.summarizer import generate_title, summarize
+from core.transcriber import segments_to_text, transcribe_segments
+from utils.audio_processor import process_input
 
 load_dotenv()
 
@@ -13,7 +13,8 @@ def run_pipeline(source :str, language :str = "english") -> dict:
 
     chunks = process_input(source)
 
-    transcript = transcribe_all(chunks,language)
+    segments = transcribe_segments(chunks, language)
+    transcript = segments_to_text(segments)
     print(f"raw transcription (first 300 characters ) {transcript[:300]}")
 
     title = generate_title(transcript)
@@ -24,8 +25,8 @@ def run_pipeline(source :str, language :str = "english") -> dict:
 
     decisions = extract_key_decisions(transcript)
     questions = extract_questions(transcript)
-    
-    rag_chain = build_rag_chain(transcript)
+
+    rag_chain = build_rag_chain(transcript, segments)
 
     return {
         "title": title,
